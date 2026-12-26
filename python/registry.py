@@ -36,3 +36,14 @@ def get_class(name: str) -> type:
 def registered_classes() -> dict[str, type]:
     """Возвращает копию реестра."""
     return dict(REGISTRY)
+
+
+class Serializable:
+    """Альтернатива метаклассу: регистрация через __init_subclass__."""
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        from python.serializers import to_dict as _serializer_to_dict
+        if "to_dict" not in cls.__dict__:
+            cls.to_dict = lambda self: _serializer_to_dict(self)
+        REGISTRY[cls.__name__] = cls
